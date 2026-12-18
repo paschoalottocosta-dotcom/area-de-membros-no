@@ -42,6 +42,8 @@ async function uploadProductCover(adminSupabase: ReturnType<typeof createAdminCl
   const path = `${productId}/${Date.now()}-${randomBytes(6).toString("hex")}.${extension}`;
   const { error } = await adminSupabase.storage.from("product-covers").upload(path, file, {
     contentType: file.type,
+    // O nome do arquivo é sempre novo, então o conteúdo nunca muda: pode ficar em cache por 1 ano.
+    cacheControl: "31536000",
     upsert: false,
   });
   if (error) throw new Error(`Não foi possível enviar a capa: ${error.message}`);
@@ -499,7 +501,7 @@ export async function updateBrandSettings(formData: FormData) {
     const extension = logo.name.split(".").pop()?.toLowerCase() || "png";
     // Nome novo a cada envio, para navegadores e e-mails não mostrarem a logo antiga guardada em cache.
     const path = `logo-${Date.now()}-${randomBytes(4).toString("hex")}.${extension}`;
-    const { error: uploadError } = await adminSupabase.storage.from("branding").upload(path, logo, { contentType: logo.type, upsert: false });
+    const { error: uploadError } = await adminSupabase.storage.from("branding").upload(path, logo, { contentType: logo.type, cacheControl: "31536000", upsert: false });
     if (uploadError) throw new Error(`Não foi possível enviar a logo: ${uploadError.message}`);
     rows.push({ key: BRAND_SETTING_KEYS.logoUrl, value: adminSupabase.storage.from("branding").getPublicUrl(path).data.publicUrl, updated_at: updatedAt });
   }

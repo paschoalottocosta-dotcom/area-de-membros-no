@@ -49,7 +49,7 @@ export function LessonFilesField({ initialFiles }: { initialFiles: { file_name: 
     update(row.key, { uploading: true, error: "", name: suggestedName });
     try {
       const { path, token } = await createLessonFileUpload(file.name);
-      const { error } = await createClient().storage.from(LESSON_FILES_BUCKET).uploadToSignedUrl(path, token, file, { contentType: file.type || undefined });
+      const { error } = await createClient().storage.from(LESSON_FILES_BUCKET).uploadToSignedUrl(path, token, file, { contentType: file.type || undefined, cacheControl: "31536000" });
       if (error) throw new Error(error.message);
       update(row.key, { uploading: false, url: `${STORAGE_PREFIX}${path}` });
     } catch (error) {
